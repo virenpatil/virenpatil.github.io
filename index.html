@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -264,6 +264,98 @@
         .section {
           padding: 52px 0;
         }
+        /* Loader */
+        .spinner {
+          width: 19px;
+          height: 19px;
+          border: 3px solid rgba(0, 0, 0, 0.2);
+          border-top-color: #06251e;
+          border-radius: 50%;
+          animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        #submit-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+        }
+
+        #submit-btn:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
+        /* Popup */
+        [hidden] {
+          display: none !important;
+        }
+
+        .popup-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.75);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+          padding: 20px;
+        }
+
+        .popup-box {
+          width: 100%;
+          max-width: 420px;
+          background: #152338;
+          padding: 35px;
+          border-radius: 18px;
+          text-align: center;
+          border: 1px solid #345065;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+          animation: popupIn 0.25s ease;
+        }
+
+        .popup-icon {
+          width: 65px;
+          height: 65px;
+          border-radius: 50%;
+          background: #65e4c4;
+          color: #06251e;
+          display: grid;
+          place-items: center;
+          font-size: 32px;
+          margin: 0 auto 20px;
+        }
+
+        .popup-icon.error {
+          background: #ff6b6b;
+          color: #fff;
+        }
+
+        .popup-box h3 {
+          color: #fff;
+          font-size: 24px;
+        }
+
+        .popup-box p {
+          color: #a8b7cc;
+        }
+
+        @keyframes popupIn {
+          from {
+            opacity: 0;
+            transform: scale(0.9);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
       }
     </style>
   </head>
@@ -431,71 +523,81 @@
               Interested in enterprise commerce, integration architecture or
               applied AI? Let's connect.
             </p>
-            <form
-              class="contact-form"
-              id="contact-form"
-              action="https://formsubmit.co/162b08b6cb6fe1badc3894005e33fb96"
-              method="POST"
-            >
-              <label for="visitor-name"
-                >Full name<input
-                  id="visitor-name"
-                  name="name"
-                  autocomplete="name"
-                  maxlength="120"
-                  required
-              /></label>
-              <label for="visitor-email"
-                >Email address<input
-                  id="visitor-email"
-                  type="email"
-                  name="email"
-                  autocomplete="email"
-                  maxlength="254"
-                  required
-              /></label>
-              <label for="visitor-subject"
-                >Subject<input
+            <form class="contact-form" id="contact-form" method="POST">
+              <label for="visitor-name">
+                Full Name
+                <input id="visitor-name" type="text" name="name" required />
+              </label>
+
+              <label for="visitor-email">
+                Email Address
+                <input id="visitor-email" type="email" name="email" required />
+              </label>
+
+              <label for="visitor-subject">
+                Subject
+                <input
                   id="visitor-subject"
+                  type="text"
                   name="subject"
-                  maxlength="150"
                   required
-              /></label>
-              <label for="visitor-message"
-                >Message<textarea
+                />
+              </label>
+
+              <label for="visitor-message">
+                Message
+                <textarea
                   id="visitor-message"
                   name="message"
-                  maxlength="5000"
                   required
                 ></textarea>
               </label>
+
               <input
                 type="hidden"
                 name="_subject"
-                value="New message from Virendra Patil portfolio"
+                value="New Contact Message - Veer Portfolio"
               />
+
               <input
                 type="text"
                 name="_honey"
                 style="display: none"
                 tabindex="-1"
                 autocomplete="off"
-                aria-hidden="true"
               />
-              <button class="btn" type="submit">Send message →</button>
-              <p class="form-status" id="form-status" role="status">
-                Setup required: replace YOUR_EMAIL_ADDRESS in this file with
-                your own email address to enable delivery.
-              </p>
+
+              <button type="submit" class="btn" id="submit-btn">
+                <span id="btn-text">Send Message →</span>
+                <span id="btn-loader" class="spinner" hidden></span>
+              </button>
             </form>
+
+            <!-- Success / Error Popup -->
+            <div id="contact-popup" class="popup-overlay" hidden>
+              <div
+                class="popup-box"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="popup-title"
+                aria-describedby="popup-message"
+              >
+                <div id="popup-icon" class="popup-icon">✓</div>
+                <h3 id="popup-title">Message Sent!</h3>
+                <p id="popup-message">
+                  Thank you for reaching out. I'll get back to you soon.
+                </p>
+                <button type="button" class="btn" id="popup-close">
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </main>
     <footer>
-      <div class="wrap">
-        © <span id="year"></span> Virendra Patil · 
-      </div>
+      <div class="wrap">© <span id="year"></span> Virendra Patil ·</div>
     </footer>
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
@@ -511,6 +613,113 @@
             "Contact form is not configured yet. The site owner must add a receiving email address.";
         }
       });
+    </script>
+    <!-- FormSubmit AJAX contact form script -->
+    <script>
+      (() => {
+        const EMAIL = "YOUR_EMAIL_ADDRESS";
+        const API_URL = `https://formsubmit.co/162b08b6cb6fe1badc3894005e33fb96`;
+
+        const form = document.getElementById("contact-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const btnText = document.getElementById("btn-text");
+        const loader = document.getElementById("btn-loader");
+
+        const popup = document.getElementById("contact-popup");
+        const popupTitle = document.getElementById("popup-title");
+        const popupMessage = document.getElementById("popup-message");
+        const popupIcon = document.getElementById("popup-icon");
+        const closeBtn = document.getElementById("popup-close");
+
+        let previousFocus = null;
+
+        function setLoading(isLoading) {
+          submitBtn.disabled = isLoading;
+          loader.hidden = !isLoading;
+          btnText.textContent = isLoading ? "Sending..." : "Send Message →";
+        }
+
+        function showPopup(success, message) {
+          previousFocus = document.activeElement;
+
+          popupTitle.textContent = success
+            ? "Message Sent!"
+            : "Something Went Wrong";
+
+          popupMessage.textContent = message;
+          popupIcon.textContent = success ? "✓" : "!";
+          popupIcon.classList.toggle("error", !success);
+
+          popup.hidden = false;
+          closeBtn.focus();
+        }
+
+        function closePopup() {
+          popup.hidden = true;
+          previousFocus?.focus();
+        }
+
+        closeBtn.addEventListener("click", closePopup);
+
+        document.addEventListener("keydown", (event) => {
+          if (!popup.hidden && event.key === "Escape") {
+            closePopup();
+          }
+        });
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          if (!form.reportValidity() || submitBtn.disabled) {
+            return;
+          }
+
+          if (EMAIL === "YOUR_EMAIL_ADDRESS") {
+            showPopup(false, "Please configure your contact email.");
+            return;
+          }
+
+          setLoading(true);
+
+          try {
+            const formData = new FormData(form);
+
+            const response = await fetch(API_URL, {
+              method: "POST",
+              body: formData,
+              headers: {
+                Accept: "application/json",
+              },
+            });
+
+            const result = await response.json();
+
+            if (
+              !response.ok ||
+              result.success === false ||
+              result.success === "false"
+            ) {
+              throw new Error(result.message || "Submission failed");
+            }
+
+            form.reset();
+
+            showPopup(
+              true,
+              "Thank you for reaching out! Your message has been submitted successfully.",
+            );
+          } catch (error) {
+            console.error("Contact form error:", error);
+
+            showPopup(
+              false,
+              "Unable to send your message. Please try again later.",
+            );
+          } finally {
+            setLoading(false);
+          }
+        });
+      })();
     </script>
   </body>
 </html>
